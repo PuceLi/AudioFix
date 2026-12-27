@@ -1,30 +1,37 @@
-# LeviLamina Mod Template
+# AudioFix
 
-> [!WARNING]
-> Remember to change the [LICENSE](LICENSE) file when you use this template
+[![中文](https://img.shields.io/badge/中文-informational?style=for-the-badge)](README_zh.md)
 
-Mod Template for LeviLamina
+> **Note:** Currently only supports the **Windows** platform.
 
-## Usage
+Fixes an issue in MCBE where FMOD's audio concurrency is configured too low, causing sound channels to be stolen/cut off when playing simultaneous note block sounds.
 
-For detailed instructions, see the [LeviLamina Documentation](https://docs.levimc.org/LeviLamina/developer_guides/tutorials/create_your_first_mod/)
+---
 
-1. Generate a new repository from this template
-2. Clone the new repository
-3. Change the mod name and the expected LeviLamina version in `xmake.lua`
-4. Update `lip.toml` (the [lip](https://github.com/LiteLDev/lip) package of your mod): set `id` to your repository path, `version` to the version you will release (the release tag without the leading `v`), `[info]`, the LeviLamina version ranges (the client entry depends on the bare LeviLamina id with a range above its last tooth.json release, 26.60.6; see the comment in `lip.toml`), the asset file names (the release workflow uploads `<repository name>-server-windows-x64.zip` and `<repository name>-client-windows-x64.zip`) and the mod directory (the target name in `xmake.lua`)
-5. Add your code.
-6. Run `xmake f -y -p windows -a x64 -m release` in the root of the repository
-7. Run `xmake` to build the mod.
+## Playback Channel Limit
 
-After a successful build, you will find mod in `bin/`
+When MCBE initializes FMOD, it hardcodes a maximum of `32` playback channels.
 
-## Contributing
+If dozens of notes play simultaneously and exceed this channel limit, some sounds will be stolen (cut off).
 
-Ask questions by creating an issue.
+## FADPCM Decoder Limit
 
-PRs accepted.
+All note block audio in MCBE uses the FADPCM compression format, and FMOD only provides `32` concurrent decoding channels by default.
 
-## License
+## Mod Implementation
 
-CC0-1.0 © LeviMC(LiteLDev)
+| Parameter | Vanilla | AudioFix |
+| --- | --- | --- |
+| Max Playback Channels | 32 | 512 |
+| Software Mixing Channels | 64 | 256 |
+| FADPCM Decoders | 32 | 256 |
+
+FMOD itself is fully capable of handling high note concurrency; it is simply held back by the vanilla configuration.
+
+---
+
+## Install
+
+LIP:
+
+`lip install github.com/PuceLi/AudioFix`

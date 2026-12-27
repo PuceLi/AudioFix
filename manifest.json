@@ -3,5 +3,7 @@
     "entry": "${modFile}",
     "version": "${modVersion}",
     "type": "native",
+	"author": "PuceLi",
+    "description": "A mod that raises MCBE's FMOD audio channel and FADPCM decoder limits to prevent note block sounds from cutting out",
     "platform": "${modPlatform}"
 }
